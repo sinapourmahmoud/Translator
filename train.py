@@ -7,7 +7,7 @@ from dataset import BilingualDataset
 
 from model import build_transformer
 
-from config import get_weights_file_path,get_config
+from config import get_weights_file_path,get_config, latest_weights_file_path
 
 import warnings
 from tqdm import tqdm
@@ -42,8 +42,7 @@ def get_or_build_tokenizer(config,ds,lang):
 
 
 def get_ds(config):
-    ds_raw = load_dataset('opus_books',f"{config['lang_src']}-{config['lang_tar']}",split='train')
-
+    ds_raw = load_dataset('Helsinki-NLP/opus_books', f"{config['lang_src']}-{config['lang_tar']}", split='train')
 
     tokenizer_src = get_or_build_tokenizer(config,ds_raw,config['lang_src'])
     tokenizer_tar = get_or_build_tokenizer(config,ds_raw,config['lang_tar'])
@@ -89,8 +88,7 @@ def train_model(config):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     print(f"device is run on {device}")
-    Path(config['model_folder']).mkdir(parents=True,exist_ok=True)
-
+    Path(f"{config['datasource']}_{config['model_folder']}").mkdir(parents=True, exist_ok=True)
     train_data_loader,val_data_loader,tokenizer_src,tokenizer_tar = get_ds(config)
 
     model = get_model(config,tokenizer_src.get_vocab_size(),tokenizer_tar.get_vocab_size()).to(device)
@@ -102,21 +100,21 @@ def train_model(config):
     initial_epoch = 0
     global_step = 0
     preload = config["preload"]
+    preload = config["preload"]
+    model_filename = latest_weights_file_path(config) if preload == 'latest' else get_weights_file_path(config, preload) if preload else None
 
-
-    if config['preload']:
-
-        model_filename = get_weights_file_path(config,config['preload'])
+    if model_filename:
         print(f"Preloading model {model_filename}")
-
         state = torch.load(model_filename)
-
         model.load_state_dict(state['model_state_dict'])
         initial_epoch = state['epoch'] + 1
         optimizer.load_state_dict(state['optimizer_state_dict'])
-
         global_step = state['global_step']
+    else:
+        print("No model to preload, starting from scratch")
 
+
+        
     loss_fn = nn.CrossEntropyLoss(ignore_index=tokenizer_src.token_to_id('[PAD]'),label_smoothing=0.1).to(device)
 
     for epoch in range(initial_epoch,config['num_epochs']):
