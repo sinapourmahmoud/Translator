@@ -1,0 +1,162 @@
+.main {
+  min-height: 100vh;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 64px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.intro h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.translator {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  min-width: 0;
+}
+
+.outputPanel {
+  border-left: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lang {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.textarea,
+.output {
+  flex: 1;
+  padding: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  font-family: inherit;
+  color: var(--foreground);
+}
+
+.textarea {
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+}
+
+.textarea::placeholder {
+  color: var(--muted);
+}
+
+.output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.panelFooter {
+  padding: 8px 16px 12px;
+  text-align: right;
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.primary {
+  height: 40px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.primary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ghost {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.ghost:hover {
+  color: var(--foreground);
+  background: var(--border);
+}
+
+@media (max-width: 700px) {
+  .main {
+    padding: 32px 16px;
+  }
+
+  .panels {
+    grid-template-columns: 1fr;
+  }
+
+  .outputPanel {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel {
+    min-height: 180px;
+  }
+}
