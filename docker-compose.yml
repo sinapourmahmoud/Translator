@@ -1,0 +1,30 @@
+# Run the whole translator:   docker compose up --build
+# Then open http://localhost:3000
+#
+# GPU (needs the NVIDIA Container Toolkit):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  api:
+    build: .
+    image: en-it-translator-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"   # optional: lets you call the API directly
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+  web:
+    build: ./web
+    image: en-it-translator-web
+    restart: unless-stopped
+    environment:
+      TRANSLATOR_API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy

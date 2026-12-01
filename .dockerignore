@@ -1,0 +1,12 @@
+# Whitelist: the project folder holds ~35 GB of checkpoints, venv and node_modules.
+# Only send what the API image needs to the Docker build.
+*
+!config.py
+!dataset.py
+!model.py
+!translate.py
+!server.py
+!requirements-serve.txt
+!tokenizer_opus100_en.json
+!tokenizer_opus100_it.json
+!opus100_weights/averaged.pt

@@ -1,0 +1,5 @@
+# Minimal dependencies to *serve* the trained model (no training / datasets / tensorboard).
+# torch itself is installed separately in the Dockerfile (CPU or CUDA build).
+tokenizers==0.23.3
+fastapi==0.165.0
+uvicorn==0.54.0
