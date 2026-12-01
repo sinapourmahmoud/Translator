@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     return Response.json(data);
   } catch {
     return Response.json(
-      { error: "Translator server is not running. Start it with `python server.py`." },
+      { error: `Translator server is not reachable at ${BACKEND_URL}. Is server.py (or the api container) running?` },
       { status: 503 },
     );
   }
