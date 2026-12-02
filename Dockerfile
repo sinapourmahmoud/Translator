@@ -6,6 +6,9 @@ FROM python:3.14-slim
 
 ARG TORCH_VERSION=2.14.1
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+# Trained weights (average of the last 5 epochs), published as a GitHub release asset.
+ARG WEIGHTS_URL=https://github.com/sinapourmahmoud/Translator/releases/download/v1.0/averaged.pt
+ARG WEIGHTS_SHA256=797b0d134f0e4ea7ce97b48cbfc92110c032207f316ed65c6190d9488053c840
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -18,10 +21,15 @@ COPY requirements-serve.txt .
 RUN pip install torch==${TORCH_VERSION} --index-url ${TORCH_INDEX} \
  && pip install -r requirements-serve.txt
 
-# Code, tokenizers and the averaged checkpoint (the image is self-contained).
+# Model weights are downloaded from the GitHub release (not stored in git) and verified by checksum.
+# Placed before the code so code changes don't trigger a re-download.
+# The folder is created first: otherwise ADD --chmod applies 644 to it too and the app user can't enter it.
+RUN mkdir -p opus100_weights
+ADD --checksum=sha256:${WEIGHTS_SHA256} --chmod=644 ${WEIGHTS_URL} opus100_weights/averaged.pt
+
+# Code and tokenizers.
 COPY config.py dataset.py model.py translate.py server.py ./
 COPY tokenizer_opus100_en.json tokenizer_opus100_it.json ./
-COPY opus100_weights/averaged.pt opus100_weights/averaged.pt
 
 RUN useradd --create-home --uid 1000 app
 USER app

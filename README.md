@@ -35,13 +35,17 @@ IT  Stava piovendo tutta la notte, quindi siamo stati a casa.
 
 ## Quick start (Docker)
 
-Requirements: Docker with Compose, and the trained checkpoint at `opus100_weights/averaged.pt` (see [Training](#training); weights are not stored in git).
+All you need is Docker with Compose. **No training required**: the trained model (275 MB) is downloaded automatically from the [v1.0 release](https://github.com/sinapourmahmoud/Translator/releases/tag/v1.0) during the build.
 
 ```bash
-docker compose up -d --build
+git clone https://github.com/sinapourmahmoud/Translator.git
+cd Translator
+docker compose up -d
 ```
 
 Open **http://localhost:3000**, type English, press **Translate** (or `Ctrl + Enter`).
+
+The first run builds the images (downloads PyTorch and the model), which takes a few minutes depending on your connection. Later starts take seconds.
 
 | Command | What it does |
 |---|---|
@@ -53,7 +57,7 @@ Two containers are started:
 
 | Service | Port | Image | Description |
 |---|---|---|---|
-| `api` | 8000 | ~2 GB | FastAPI + PyTorch (CPU), model weights and tokenizers baked in |
+| `api` | 8000 | ~2 GB | FastAPI + PyTorch (CPU), model weights (from the release) and tokenizers baked in |
 | `web` | 3000 | ~300 MB | Next.js UI; forwards requests to `api` |
 
 Translation runs on **CPU** inside Docker (~0.2 s per sentence), so no GPU is needed.
@@ -62,6 +66,14 @@ Translation runs on **CPU** inside Docker (~0.2 s per sentence), so no GPU is ne
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+```
+
+**Using your own trained weights.** The image downloads the release model by default. To bake in a model you trained yourself, upload it somewhere reachable (e.g. your own GitHub release) and pass its URL and SHA-256 checksum:
+
+```bash
+docker compose build \
+  --build-arg WEIGHTS_URL=https://example.com/my-averaged.pt \
+  --build-arg WEIGHTS_SHA256=$(sha256sum opus100_weights/averaged.pt | cut -d' ' -f1)
 ```
 
 ---
@@ -174,6 +186,14 @@ Generated locally and ignored by git: `opus100_weights/` (checkpoints), `runs/` 
 ## Running locally without Docker
 
 **Requirements:** Python 3.14, Node.js 20.9+, and an NVIDIA GPU for training (inference also works on CPU).
+
+To use the trained model without training it yourself, download it from the release:
+
+```bash
+mkdir -p opus100_weights
+curl -L -o opus100_weights/averaged.pt \
+  https://github.com/sinapourmahmoud/Translator/releases/download/v1.0/averaged.pt
+```
 
 ```bash
 # Python environment
@@ -312,8 +332,8 @@ A `socks://` `ALL_PROXY` setting isn't supported by the Hugging Face HTTP client
 **`CUDA out of memory` during training**
 Lower `max_tokens` in `config.py` (e.g. 2000) and raise `grad_accum_steps` (e.g. 3).
 
-**`FileNotFoundError: No trained weights found`**
-Train first, or put a checkpoint in `opus100_weights/`. The server prefers `averaged.pt` and falls back to the latest `tmodel_XX.pt`.
+**`FileNotFoundError: No trained weights found`** (running without Docker)
+Download `averaged.pt` from the [release](https://github.com/sinapourmahmoud/Translator/releases/tag/v1.0) into `opus100_weights/` (see [Running locally](#running-locally-without-docker)), or train your own. The server prefers `averaged.pt` and falls back to the latest `tmodel_XX.pt`.
 
 **The UI says the translator server is not reachable**
 Start `python server.py` (local) or check `docker compose ps` / `docker compose logs api` (Docker).

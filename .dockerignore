@@ -9,4 +9,3 @@
 !requirements-serve.txt
 !tokenizer_opus100_en.json
 !tokenizer_opus100_it.json
-!opus100_weights/averaged.pt
