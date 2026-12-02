@@ -1,19 +1,14 @@
-# English → Italian Translator
+# 🇬🇧 English → Italian 🇮🇹 Translator
 
 A Transformer built **from scratch in PyTorch** and trained to translate English into Italian, with a minimal Next.js web UI and a one-command Docker setup.
 
 The model is the encoder–decoder architecture from [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762), implemented by hand (embeddings, positional encoding, multi-head attention, layer norm, encoder/decoder stacks). No pretrained weights and no `nn.Transformer`. It was trained on ~960k sentence pairs on a single 6 GB laptop GPU.
 
-```
-EN  Can you help me find my keys?
-IT  Puoi aiutarmi a trovare le mie chiavi?
-
-EN  We will meet tomorrow morning at the station.
-IT  Ci incontreremo domani mattina alla stazione.
-
-EN  It was raining all night, so we stayed at home.
-IT  Stava piovendo tutta la notte, quindi siamo stati a casa.
-```
+| 🇬🇧 English | 🇮🇹 Italiano |
+|---|---|
+| Can you help me find my keys? | Puoi aiutarmi a trovare le mie chiavi? |
+| We will meet tomorrow morning at the station. | Ci incontreremo domani mattina alla stazione. |
+| It was raining all night, so we stayed at home. | Stava piovendo tutta la notte, quindi siamo stati a casa. |
 
 ---
 
